@@ -1,0 +1,92 @@
+'use client';
+
+import type { Settings as SettingsType, Unit, Vessel } from '@/domain/types';
+import { VESSEL_PRESETS } from '@/data/vessels';
+import { formatVolume, ozToMl, toDisplay, unitLabel } from '@/domain/units';
+import { Segmented, Stepper, TimeStepper, Toggle } from './controls';
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div style={{ marginBottom: 24 }}>
+      <div style={{ fontSize: 12, color: 'var(--text-lo)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, marginLeft: 8 }}>
+        {title}
+      </div>
+      <div className="card">{children}</div>
+    </div>
+  );
+}
+
+function Row({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <span style={{ fontSize: 16 }}>{label}</span>
+      {children}
+    </div>
+  );
+}
+
+export function Settings({
+  settings,
+  update,
+  onClose,
+}: {
+  settings: SettingsType;
+  update: (p: Partial<SettingsType>) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="phone">
+      <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px' }}>
+        <button onClick={onClose} aria-label="Back" style={{ fontSize: 22, color: 'var(--primary-dk)' }}>‹</button>
+        <h2 className="h-sub" style={{ margin: 0 }}>Settings</h2>
+      </div>
+      <div className="scroll">
+        <Section title="Daily goal">
+          <Stepper
+            value={settings.goalMl}
+            onChange={goalMl => update({ goalMl })}
+            step={settings.unit === 'oz' ? Math.round(ozToMl(8)) : 100}
+            min={settings.unit === 'oz' ? Math.round(ozToMl(24)) : 750}
+            max={settings.unit === 'oz' ? Math.round(ozToMl(160)) : 5000}
+            format={v => `${toDisplay(v, settings.unit)} ${unitLabel(settings.unit)}`}
+          />
+        </Section>
+
+        <Section title="Units">
+          <Segmented<Unit>
+            segments={[{ value: 'oz', label: 'Ounces' }, { value: 'ml', label: 'Milliliters' }]}
+            value={settings.unit}
+            onChange={unit => update({ unit })}
+          />
+        </Section>
+
+        <Section title="Hydration cutoff">
+          <TimeStepper value={settings.cutoffMinutes} onChange={cutoffMinutes => update({ cutoffMinutes })} />
+          <p className="muted center" style={{ fontSize: 13, marginBottom: 0 }}>Reminders stop after this time.</p>
+        </Section>
+
+        <Section title="Default vessel">
+          <Segmented<string>
+            segments={VESSEL_PRESETS.map(v => ({ value: v.id, label: v.label, sub: formatVolume(v.volumeMl, settings.unit) }))}
+            value={settings.defaultVessel.id}
+            onChange={id => update({ defaultVessel: (VESSEL_PRESETS.find(v => v.id === id) as Vessel) ?? VESSEL_PRESETS[0] })}
+          />
+        </Section>
+
+        <Section title="Reminders">
+          <Row label="Enable reminders">
+            <Toggle checked={settings.remindersEnabled} onChange={remindersEnabled => update({ remindersEnabled })} />
+          </Row>
+        </Section>
+
+        <Section title="Celebration">
+          <Row label="Sound on goal completion">
+            <Toggle checked={settings.soundEnabled} onChange={soundEnabled => update({ soundEnabled })} />
+          </Row>
+        </Section>
+
+        <p className="muted center" style={{ fontSize: 12 }}>EarlyTide · drink ahead, sleep easy 🌊</p>
+      </div>
+    </div>
+  );
+}
