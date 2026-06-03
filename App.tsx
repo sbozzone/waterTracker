@@ -1,5 +1,5 @@
 /**
- * EarlyTide — front-loaded hydration tracker.
+ * Hydrate Better — front-loaded hydration tracker.
  * @format
  */
 

@@ -1,9 +1,11 @@
 'use client';
 
-import type { Settings as SettingsType, Unit, Vessel } from '@/domain/types';
-import { VESSEL_PRESETS } from '@/data/vessels';
-import { formatVolume, ozToMl, toDisplay, unitLabel } from '@/domain/units';
+import { useState } from 'react';
+import type { Settings as SettingsType, Unit } from '@/domain/types';
+import { ozToMl, toDisplay, unitLabel } from '@/domain/units';
 import { Segmented, Stepper, TimeStepper, Toggle } from './controls';
+import { VesselPicker } from './VesselPicker';
+import { GoalCalculator } from './GoalCalculator';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -34,6 +36,8 @@ export function Settings({
   update: (p: Partial<SettingsType>) => void;
   onClose: () => void;
 }) {
+  const [showCalc, setShowCalc] = useState(false);
+
   return (
     <div className="phone">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px' }}>
@@ -50,6 +54,13 @@ export function Settings({
             max={settings.unit === 'oz' ? Math.round(ozToMl(160)) : 5000}
             format={v => `${toDisplay(v, settings.unit)} ${unitLabel(settings.unit)}`}
           />
+          <button
+            className="btn-ghost"
+            style={{ height: 44, fontSize: 15, marginTop: 16 }}
+            onClick={() => setShowCalc(true)}
+          >
+            🧮 Calculate from body weight
+          </button>
         </Section>
 
         <Section title="Units">
@@ -66,10 +77,10 @@ export function Settings({
         </Section>
 
         <Section title="Default vessel">
-          <Segmented<string>
-            segments={VESSEL_PRESETS.map(v => ({ value: v.id, label: v.label, sub: formatVolume(v.volumeMl, settings.unit) }))}
-            value={settings.defaultVessel.id}
-            onChange={id => update({ defaultVessel: (VESSEL_PRESETS.find(v => v.id === id) as Vessel) ?? VESSEL_PRESETS[0] })}
+          <VesselPicker
+            value={settings.defaultVessel}
+            unit={settings.unit}
+            onChange={defaultVessel => update({ defaultVessel })}
           />
         </Section>
 
@@ -85,8 +96,22 @@ export function Settings({
           </Row>
         </Section>
 
-        <p className="muted center" style={{ fontSize: 12 }}>EarlyTide · drink ahead, sleep easy 🌊</p>
+        <Section title="Startup">
+          <Row label="Show splash screen on launch">
+            <Toggle checked={settings.showSplash} onChange={showSplash => update({ showSplash })} />
+          </Row>
+        </Section>
+
+        <p className="muted center" style={{ fontSize: 12 }}>Hydrate Better · drink ahead, sleep easy 🌊</p>
       </div>
+
+      {showCalc && (
+        <GoalCalculator
+          unit={settings.unit}
+          onApply={goalMl => update({ goalMl })}
+          onClose={() => setShowCalc(false)}
+        />
+      )}
     </div>
   );
 }

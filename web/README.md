@@ -1,6 +1,6 @@
-# EarlyTide — Web (PWA)
+# Hydrate Better — Web (PWA)
 
-A **Next.js** progressive web app version of EarlyTide, deployable to **Vercel**.
+A **Next.js** progressive web app version of Hydrate Better, deployable to **Vercel**.
 It runs the same pure domain logic as the native app — the pace line, adaptive
 reminder scheduling, progress, and tips. To keep the app self-contained for
 Vercel, that shared code is vendored into `shared/` (a synced copy of the repo's

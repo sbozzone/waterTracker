@@ -1,7 +1,7 @@
 // Minimal service worker: enables PWA installability and focuses the app when a
 // hydration notification is tapped. Uses a network-first strategy so content
 // stays fresh, falling back to cache when offline.
-const CACHE = 'earlytide-v1';
+const CACHE = 'hydrate-better-v1';
 
 self.addEventListener('install', () => self.skipWaiting());
 

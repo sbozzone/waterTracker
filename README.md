@@ -1,8 +1,8 @@
-# EarlyTide 💧
+# Hydrate Better 💧
 
 **Win your day early. Hydrate ahead.**
 
-EarlyTide is a React Native (bare CLI, TypeScript) mobile app that helps you
+Hydrate Better is a React Native (bare CLI, TypeScript) mobile app that helps you
 drink more of your daily water **earlier in the day**, so you can ease off
 before an evening cutoff — fewer nighttime bathroom trips, less bloating, better
 sleep. The core idea is a **front-loaded pace line**: instead of just showing a
