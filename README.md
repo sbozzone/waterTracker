@@ -11,6 +11,10 @@ means you're winning the day early.
 
 > Built without Expo. iOS-first, with Android support.
 
+> **Web / Vercel:** a Next.js PWA version lives in [`web/`](./web), reusing this
+> same `src/domain` logic. See [web/README.md](./web/README.md) for local dev and
+> Vercel deployment (set the project's **Root Directory** to `web`).
+
 ---
 
 ## Highlights
