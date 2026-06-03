@@ -138,7 +138,7 @@ export function SettingsScreen() {
         />
       </Section>
 
-      <Text style={styles.footer}>EarlyTide · drink ahead, sleep easy 🌊</Text>
+      <Text style={styles.footer}>Hydrate Better · drink ahead, sleep easy 🌊</Text>
     </ScrollView>
   );
 }

@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'EarlyTide — Hydrate ahead',
+  title: 'Hydrate Better',
   description:
     'Front-loaded hydration tracker: drink more water earlier in the day with an adaptive pace line and smart reminders.',
   manifest: '/manifest.webmanifest',
-  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'EarlyTide' },
+  appleWebApp: { capable: true, statusBarStyle: 'default', title: 'Hydrate Better' },
   icons: { icon: '/icon-192.png', apple: '/icon-192.png' },
 };
 

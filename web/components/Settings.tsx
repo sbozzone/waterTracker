@@ -85,7 +85,7 @@ export function Settings({
           </Row>
         </Section>
 
-        <p className="muted center" style={{ fontSize: 12 }}>EarlyTide · drink ahead, sleep easy 🌊</p>
+        <p className="muted center" style={{ fontSize: 12 }}>Hydrate Better · drink ahead, sleep easy 🌊</p>
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export function Splash() {
       <div className="fade-in" style={{ textAlign: 'center' }}>
         <div style={{ fontSize: 80, lineHeight: 1 }}>💧</div>
         <div style={{ fontSize: 44, fontWeight: 800, color: 'var(--primary-dk)', letterSpacing: -0.5, marginTop: 12 }}>
-          EarlyTide
+          Hydrate Better
         </div>
         <div className="muted" style={{ marginTop: 8 }}>Win your day early. Hydrate ahead.</div>
       </div>

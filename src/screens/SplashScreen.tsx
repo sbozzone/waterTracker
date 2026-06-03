@@ -44,7 +44,7 @@ export function SplashScreen({ navigation }: Props) {
     <View style={styles.container}>
       <Animated.View style={[styles.logoWrap, logoStyle]}>
         <Text style={styles.drop}>💧</Text>
-        <Text style={styles.title}>EarlyTide</Text>
+        <Text style={styles.title}>Hydrate Better</Text>
         <Text style={styles.tagline}>Win your day early. Hydrate ahead.</Text>
       </Animated.View>
     </View>
