@@ -8,14 +8,16 @@ import { encouragingMessage } from '@/data/messages';
 import { Ring } from './Ring';
 import { PaceIndicator } from './PaceIndicator';
 import { QuickLog } from './QuickLog';
+import { DrinkLog } from './DrinkLog';
 import { TipCard } from './TipCard';
 
 const PACE_VAR = { ahead: 'var(--ahead)', on: 'var(--on)', behind: 'var(--behind)' } as const;
 
 export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; onOpenSettings: () => void }) {
-  const { settings, now, derived, logDrink } = app;
+  const { settings, now, derived, today, logDrink, undoLast, removeEntry } = app;
   const { consumed, remaining, expected, fraction, paceDelta, status, plan } = derived;
   const { tip, next } = useTip();
+  const lastEntry = today.entries[today.entries.length - 1];
 
   const goalMet = consumed >= settings.goalMl;
   const pastCutoff = minutesSinceMidnight(now) >= settings.cutoffMinutes;
@@ -61,6 +63,20 @@ export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; 
         <div className="muted center" style={{ fontSize: 13, marginTop: -8 }}>{reminderLine}</div>
 
         <QuickLog defaultVessel={settings.defaultVessel} unit={settings.unit} onLog={logDrink} />
+
+        {lastEntry && (
+          <button
+            className="btn-ghost"
+            style={{ height: 44, fontSize: 15 }}
+            onClick={undoLast}
+            aria-label="Undo last drink"
+          >
+            ↩ Undo last ({formatVolume(lastEntry.volumeMl, settings.unit)})
+          </button>
+        )}
+
+        <DrinkLog entries={today.entries} unit={settings.unit} onRemove={removeEntry} />
+
         <TipCard tip={tip} onNext={next} />
       </div>
     </div>

@@ -1,19 +1,21 @@
 'use client';
 
 import { useState } from 'react';
-import type { Settings, Unit, Vessel } from '@/domain/types';
+import type { Settings, Unit } from '@/domain/types';
 import { DEFAULT_SETTINGS, GOAL_OZ_PRESETS } from '@/data/defaults';
-import { VESSEL_PRESETS } from '@/data/vessels';
 import { formatMinuteOfDay } from '@/domain/time';
-import { formatVolume, ozToMl, toDisplay, unitLabel } from '@/domain/units';
+import { ozToMl, toDisplay, unitLabel } from '@/domain/units';
 import { requestNotificationPermission } from '~/lib/notifications';
 import { Segmented, Stepper, TimeStepper } from './controls';
+import { VesselPicker } from './VesselPicker';
+import { GoalCalculator } from './GoalCalculator';
 
 const STEPS = 3;
 
 export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Settings>(DEFAULT_SETTINGS);
+  const [showCalc, setShowCalc] = useState(false);
 
   const finish = async () => {
     onDone(d);
@@ -64,6 +66,9 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
                 </button>
               ))}
             </div>
+            <button className="btn-ghost" style={{ height: 44, fontSize: 15, width: 'auto', padding: '0 20px' }} onClick={() => setShowCalc(true)}>
+              🧮 Not sure? Calculate it for me
+            </button>
           </div>
         )}
 
@@ -86,10 +91,10 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
             <h1 className="h-title">Your go-to cup</h1>
             <p className="muted" style={{ margin: 0 }}>Pick your default vessel for one-tap logging. You can change it anytime.</p>
             <div style={{ width: '100%' }}>
-              <Segmented<string>
-                segments={VESSEL_PRESETS.map(v => ({ value: v.id, label: v.label, sub: formatVolume(v.volumeMl, d.unit) }))}
-                value={d.defaultVessel.id}
-                onChange={id => setD({ ...d, defaultVessel: (VESSEL_PRESETS.find(v => v.id === id) as Vessel) ?? VESSEL_PRESETS[0] })}
+              <VesselPicker
+                value={d.defaultVessel}
+                unit={d.unit}
+                onChange={defaultVessel => setD({ ...d, defaultVessel })}
               />
             </div>
           </div>
@@ -104,6 +109,14 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
           <button className="btn-primary" onClick={finish}>Start hydrating</button>
         )}
       </div>
+
+      {showCalc && (
+        <GoalCalculator
+          unit={d.unit}
+          onApply={goalMl => setD({ ...d, goalMl })}
+          onClose={() => setShowCalc(false)}
+        />
+      )}
     </div>
   );
 }

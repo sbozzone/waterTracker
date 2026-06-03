@@ -34,7 +34,9 @@ export function useApp() {
   // Hydrate from storage + daily rollover on mount.
   useEffect(() => {
     const t = Date.now();
-    const s = storage.getSettings() ?? DEFAULT_SETTINGS;
+    // Spread defaults first so settings persisted before a new field existed
+    // (e.g. showSplash) are backfilled rather than left undefined.
+    const s: Settings = { ...DEFAULT_SETTINGS, ...(storage.getSettings() ?? {}) };
     let log = storage.getToday() ?? emptyLog(t, s);
     if (isNewDay(log.dayKey, t)) {
       const prev = storage.getToday();
@@ -100,6 +102,14 @@ export function useApp() {
     });
   }, []);
 
+  const removeEntry = useCallback((id: string) => {
+    setToday(prev => {
+      const next = { ...prev, entries: prev.entries.filter(e => e.id !== id) };
+      storage.setToday(next);
+      return next;
+    });
+  }, []);
+
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings(prev => {
       const s = { ...prev, ...patch };
@@ -134,6 +144,7 @@ export function useApp() {
     dismissCelebration: () => setCelebrate(false),
     logDrink,
     undoLast,
+    removeEntry,
     updateSettings,
     completeOnboarding,
   };

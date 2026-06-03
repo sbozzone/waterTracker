@@ -10,13 +10,8 @@ import { Celebration } from '~/components/Celebration';
 
 export default function Page() {
   const app = useApp();
-  const [splashDone, setSplashDone] = useState(false);
+  const [splashDismissed, setSplashDismissed] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-
-  useEffect(() => {
-    const id = setTimeout(() => setSplashDone(true), 1200);
-    return () => clearTimeout(id);
-  }, []);
 
   // Register the service worker for installability + notification display.
   useEffect(() => {
@@ -25,9 +20,21 @@ export default function Page() {
     }
   }, []);
 
+  // The splash always covers initial load; once hydrated it stays up until the
+  // user taps to continue — unless they've turned it off in settings.
+  const splashVisible = !app.hydrated || (app.settings.showSplash && !splashDismissed);
+
   let content;
-  if (!app.hydrated || !splashDone) {
-    content = <Splash />;
+  if (splashVisible) {
+    content = (
+      <Splash
+        dismissable={app.hydrated}
+        onDismiss={dontShowAgain => {
+          setSplashDismissed(true);
+          if (dontShowAgain) app.updateSettings({ showSplash: false });
+        }}
+      />
+    );
   } else if (!app.onboarded) {
     content = <Onboarding onDone={app.completeOnboarding} />;
   } else if (showSettings) {
