@@ -1,9 +1,10 @@
 # EarlyTide — Web (PWA)
 
 A **Next.js** progressive web app version of EarlyTide, deployable to **Vercel**.
-It reuses the exact same pure domain logic as the native app — the pace line,
-adaptive reminder scheduling, progress, and tips all come from `../src/domain`,
-imported directly (no duplication). Only the UI shell and the platform adapters
+It runs the same pure domain logic as the native app — the pace line, adaptive
+reminder scheduling, progress, and tips. To keep the app self-contained for
+Vercel, that shared code is vendored into `shared/` (a synced copy of the repo's
+`../src/{domain,data,theme}`). Only the UI shell and the platform adapters
 (storage, notifications, sound) are web-specific.
 
 ```
@@ -12,9 +13,12 @@ web/
   components/      Splash, Onboarding, Home, Settings, Ring, PaceIndicator, …
   lib/            web adapters — storage (localStorage), notifications (Web
                  Notifications API), sound (Web Audio chime), useApp, useTip
+  shared/         vendored pure logic (domain/data/theme), imported via "@/*"
   public/         manifest.webmanifest, service worker, icons
-  ../src/domain   ← shared pure logic, imported via the "@/*" path alias
 ```
+
+> The `shared/` folder mirrors `../src`. Don't edit it directly — change the
+> originals under `src/` (the Jest-tested source) and run `npm run sync:shared`.
 
 ## Run locally
 
@@ -37,9 +41,8 @@ This app lives in the `web/` subfolder of the repo, so point Vercel at it:
 4. Deploy. Every push to the branch gets a preview URL; production deploys on
    the production branch — same workflow as your other Vercel apps.
 
-> The app imports shared code from `../src` via `experimental.externalDir`, which
-> is already enabled in `next.config.mjs`. Vercel clones the whole repo, so the
-> shared files are available at build time.
+> The app is fully self-contained within `web/` (no imports outside the root
+> directory), so no extra Vercel settings are needed beyond Root Directory.
 
 ## What differs from native
 
