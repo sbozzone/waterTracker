@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import type { useApp } from '~/lib/useApp';
 import { useTip } from '~/lib/useTip';
 import { formatMinuteOfDay, minutesSinceMidnight } from '@/domain/time';
@@ -10,6 +11,7 @@ import { PaceIndicator } from './PaceIndicator';
 import { QuickLog } from './QuickLog';
 import { DrinkLog } from './DrinkLog';
 import { TipCard } from './TipCard';
+import { ConfirmDialog } from './ConfirmDialog';
 
 const PACE_VAR = { ahead: 'var(--ahead)', on: 'var(--on)', behind: 'var(--behind)' } as const;
 
@@ -18,6 +20,7 @@ export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; 
   const { consumed, remaining, expected, fraction, paceDelta, status, plan } = derived;
   const { tip, next } = useTip();
   const lastEntry = today.entries[today.entries.length - 1];
+  const [confirmUndo, setConfirmUndo] = useState(false);
 
   const goalMet = consumed >= settings.goalMl;
   const pastCutoff = minutesSinceMidnight(now) >= settings.cutoffMinutes;
@@ -68,7 +71,7 @@ export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; 
           <button
             className="btn-ghost"
             style={{ height: 44, fontSize: 15 }}
-            onClick={undoLast}
+            onClick={() => setConfirmUndo(true)}
             aria-label="Undo last drink"
           >
             ↩ Undo last ({formatVolume(lastEntry.volumeMl, settings.unit)})
@@ -79,6 +82,19 @@ export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; 
 
         <TipCard tip={tip} onNext={next} />
       </div>
+
+      {confirmUndo && lastEntry && (
+        <ConfirmDialog
+          title="Undo last drink?"
+          message={`This removes your most recent ${formatVolume(lastEntry.volumeMl, settings.unit)} drink.`}
+          confirmLabel="Undo"
+          onConfirm={() => {
+            undoLast();
+            setConfirmUndo(false);
+          }}
+          onCancel={() => setConfirmUndo(false)}
+        />
+      )}
     </div>
   );
 }
