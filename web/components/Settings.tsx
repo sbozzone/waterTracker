@@ -53,6 +53,12 @@ export function Settings({
             min={settings.unit === 'oz' ? Math.round(ozToMl(24)) : 750}
             max={settings.unit === 'oz' ? Math.round(ozToMl(160)) : 5000}
             format={v => `${toDisplay(v, settings.unit)} ${unitLabel(settings.unit)}`}
+            inputValue={v => String(toDisplay(v, settings.unit))}
+            parseInput={text => {
+              const n = parseFloat(text);
+              if (!Number.isFinite(n)) return null;
+              return settings.unit === 'oz' ? Math.round(ozToMl(n)) : Math.round(n);
+            }}
           />
           <button
             className="btn-ghost"

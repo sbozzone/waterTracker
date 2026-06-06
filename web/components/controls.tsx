@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { formatMinuteOfDay } from '@/domain/time';
 
 const roundBtn: React.CSSProperties = {
@@ -12,6 +13,15 @@ const roundBtn: React.CSSProperties = {
   fontWeight: 700,
 };
 
+const centerStyle: React.CSSProperties = {
+  fontSize: 40,
+  fontWeight: 800,
+  width: 180,
+  textAlign: 'center',
+  color: 'var(--text-hi)',
+  fontFamily: 'inherit',
+};
+
 export function Stepper({
   value,
   onChange,
@@ -19,6 +29,8 @@ export function Stepper({
   min = 0,
   max = Infinity,
   format,
+  parseInput,
+  inputValue,
 }: {
   value: number;
   onChange: (n: number) => void;
@@ -26,12 +38,65 @@ export function Stepper({
   min?: number;
   max?: number;
   format: (n: number) => string;
+  /** Convert typed text into a stored value (or null if invalid). Enables typing. */
+  parseInput?: (text: string) => number | null;
+  /** The editable string shown in the input for the current value. */
+  inputValue?: (value: number) => string;
 }) {
+  const editable = !!(parseInput && inputValue);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+
+  const clamp = (n: number) => Math.min(max, Math.max(min, n));
+
+  const startEditing = () => {
+    if (!editable) return;
+    setDraft(inputValue!(value));
+    setEditing(true);
+  };
+
+  const commit = () => {
+    setEditing(false);
+    const parsed = parseInput!(draft);
+    if (parsed == null || Number.isNaN(parsed)) return; // invalid → revert
+    onChange(clamp(parsed));
+  };
+
   return (
     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-      <button style={roundBtn} onClick={() => onChange(Math.max(min, value - step))} aria-label="Decrease">−</button>
-      <div style={{ fontSize: 40, fontWeight: 800, minWidth: 160, textAlign: 'center' }}>{format(value)}</div>
-      <button style={roundBtn} onClick={() => onChange(Math.min(max, value + step))} aria-label="Increase">+</button>
+      <button style={roundBtn} onClick={() => onChange(clamp(value - step))} aria-label="Decrease">−</button>
+      {editable && editing ? (
+        <input
+          autoFocus
+          type="number"
+          inputMode="decimal"
+          value={draft}
+          onChange={e => setDraft(e.target.value)}
+          onBlur={commit}
+          onFocus={e => e.target.select()}
+          onKeyDown={e => {
+            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
+            else if (e.key === 'Escape') setEditing(false);
+          }}
+          aria-label="Edit value"
+          style={{
+            ...centerStyle,
+            border: 'none',
+            borderBottom: '2px solid var(--primary)',
+            background: 'transparent',
+            padding: 0,
+          }}
+        />
+      ) : (
+        <button
+          onClick={startEditing}
+          aria-label={editable ? 'Tap to edit value' : undefined}
+          style={{ ...centerStyle, background: 'transparent', cursor: editable ? 'text' : 'default' }}
+        >
+          {format(value)}
+        </button>
+      )}
+      <button style={roundBtn} onClick={() => onChange(clamp(value + step))} aria-label="Increase">+</button>
     </div>
   );
 }
