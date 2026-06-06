@@ -46,6 +46,12 @@ export function VesselPicker({
             min={step}
             max={unit === 'oz' ? Math.round(ozToMl(64)) : 2000}
             format={v => `${toDisplay(v, unit)} ${unitLabel(unit)}`}
+            inputValue={v => String(toDisplay(v, unit))}
+            parseInput={text => {
+              const n = parseFloat(text);
+              if (!Number.isFinite(n)) return null;
+              return unit === 'oz' ? Math.round(ozToMl(n)) : Math.round(n);
+            }}
           />
         </div>
       )}

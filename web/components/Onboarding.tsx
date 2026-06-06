@@ -58,6 +58,12 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
               min={d.unit === 'oz' ? Math.round(ozToMl(24)) : 750}
               max={d.unit === 'oz' ? Math.round(ozToMl(160)) : 5000}
               format={v => `${toDisplay(v, d.unit)} ${unitLabel(d.unit)}`}
+              inputValue={v => String(toDisplay(v, d.unit))}
+              parseInput={text => {
+                const n = parseFloat(text);
+                if (!Number.isFinite(n)) return null;
+                return d.unit === 'oz' ? Math.round(ozToMl(n)) : Math.round(n);
+              }}
             />
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8 }}>
               {GOAL_OZ_PRESETS.map(o => (
