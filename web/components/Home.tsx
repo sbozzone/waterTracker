@@ -15,7 +15,15 @@ import { ConfirmDialog } from './ConfirmDialog';
 
 const PACE_VAR = { ahead: 'var(--ahead)', on: 'var(--on)', behind: 'var(--behind)' } as const;
 
-export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; onOpenSettings: () => void }) {
+export function Home({
+  app,
+  onOpenSettings,
+  onOpenHistory,
+}: {
+  app: ReturnType<typeof useApp>;
+  onOpenSettings: () => void;
+  onOpenHistory: () => void;
+}) {
   const { settings, now, derived, today, logDrink, undoLast, removeEntry } = app;
   const { consumed, remaining, expected, fraction, paceDelta, status, plan } = derived;
   const { tip, next } = useTip();
@@ -42,13 +50,22 @@ export function Home({ app, onOpenSettings }: { app: ReturnType<typeof useApp>; 
             {encouragingMessage(status, consumed)}
           </div>
         </div>
-        <button
-          onClick={onOpenSettings}
-          aria-label="Settings"
-          style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--surface)', color: 'var(--primary-dk)', fontSize: 20, boxShadow: 'var(--shadow)' }}
-        >
-          ⚙
-        </button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button
+            onClick={onOpenHistory}
+            aria-label="History"
+            style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--surface)', color: 'var(--primary-dk)', fontSize: 20, boxShadow: 'var(--shadow)' }}
+          >
+            📈
+          </button>
+          <button
+            onClick={onOpenSettings}
+            aria-label="Settings"
+            style={{ width: 44, height: 44, borderRadius: 22, background: 'var(--surface)', color: 'var(--primary-dk)', fontSize: 20, boxShadow: 'var(--shadow)' }}
+          >
+            ⚙
+          </button>
+        </div>
       </div>
 
       <div className="scroll" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 16 }}>
