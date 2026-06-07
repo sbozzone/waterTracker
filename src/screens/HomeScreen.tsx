@@ -66,13 +66,22 @@ export function HomeScreen({ navigation }: Props) {
           <Text style={styles.greeting}>Today's hydration</Text>
           <Text style={styles.encourage}>{encouragingMessage(status, consumed)}</Text>
         </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Settings"
-          onPress={() => navigation.navigate('Settings')}
-          style={styles.gear}>
-          <Text style={styles.gearText}>⚙︎</Text>
-        </Pressable>
+        <View style={styles.headerActions}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="History"
+            onPress={() => navigation.navigate('History')}
+            style={styles.gear}>
+            <Text style={styles.gearText}>📈</Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Settings"
+            onPress={() => navigation.navigate('Settings')}
+            style={styles.gear}>
+            <Text style={styles.gearText}>⚙︎</Text>
+          </Pressable>
+        </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
@@ -137,6 +146,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gearText: { fontSize: 20, color: colors.primaryDk },
+  headerActions: { flexDirection: 'row', gap: spacing.sm },
   body: { alignItems: 'center', padding: spacing.xl, paddingTop: spacing.lg },
   remaining: { ...typography.subtitle, color: colors.textHi, marginTop: spacing.lg },
   reminder: { ...typography.caption, color: colors.textLo, marginTop: spacing.xs, textAlign: 'center' },

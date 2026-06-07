@@ -5,6 +5,7 @@ import type { RootStackParamList } from './types';
 import { SplashScreen } from '@/screens/SplashScreen';
 import { OnboardingScreen } from '@/screens/onboarding/OnboardingScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
+import { HistoryScreen } from '@/screens/HistoryScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
 import { colors } from '@/theme';
 
@@ -23,6 +24,11 @@ export function RootNavigator() {
         <Stack.Screen name="Splash" component={SplashScreen} />
         <Stack.Screen name="Onboarding" component={OnboardingScreen} />
         <Stack.Screen name="Home" component={HomeScreen} />
+        <Stack.Screen
+          name="History"
+          component={HistoryScreen}
+          options={{ headerShown: true, title: 'History', animation: 'slide_from_right' }}
+        />
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}
