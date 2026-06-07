@@ -6,12 +6,15 @@ import { Splash } from '~/components/Splash';
 import { Onboarding } from '~/components/Onboarding';
 import { Home } from '~/components/Home';
 import { Settings } from '~/components/Settings';
+import { History } from '~/components/History';
 import { Celebration } from '~/components/Celebration';
+import { storage } from '~/lib/storage';
 
 export default function Page() {
   const app = useApp();
   const [splashDismissed, setSplashDismissed] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
 
   // Register the service worker for installability + notification display.
   useEffect(() => {
@@ -41,8 +44,18 @@ export default function Page() {
     content = (
       <Settings settings={app.settings} update={app.updateSettings} onClose={() => setShowSettings(false)} />
     );
+  } else if (showHistory) {
+    content = (
+      <History history={storage.getHistory()} unit={app.settings.unit} onClose={() => setShowHistory(false)} />
+    );
   } else {
-    content = <Home app={app} onOpenSettings={() => setShowSettings(true)} />;
+    content = (
+      <Home
+        app={app}
+        onOpenSettings={() => setShowSettings(true)}
+        onOpenHistory={() => setShowHistory(true)}
+      />
+    );
   }
 
   return (
