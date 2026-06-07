@@ -1,4 +1,5 @@
 import {
+  mergeToday,
   recentSummaries,
   summarizeDay,
   summarizeWindow,
@@ -67,6 +68,31 @@ describe('recentSummaries', () => {
 
   it('returns empty for empty history', () => {
     expect(recentSummaries([], 7)).toEqual([]);
+  });
+});
+
+describe('mergeToday', () => {
+  const history = [log('2026-06-01', [2000]), log('2026-06-02', [1500])];
+
+  it('appends today as the trailing entry', () => {
+    const merged = mergeToday(history, log('2026-06-03', [500]));
+    expect(merged.map(l => l.dayKey)).toEqual([
+      '2026-06-01',
+      '2026-06-02',
+      '2026-06-03',
+    ]);
+    expect(recentSummaries(merged, 7).at(-1)?.consumedMl).toBe(500);
+  });
+
+  it('replaces an archived entry that shares today’s dayKey', () => {
+    const today = log('2026-06-02', [1800]);
+    const merged = mergeToday(history, today);
+    expect(merged.filter(l => l.dayKey === '2026-06-02')).toHaveLength(1);
+    expect(merged.find(l => l.dayKey === '2026-06-02')).toBe(today);
+  });
+
+  it('returns history unchanged when there is no today', () => {
+    expect(mergeToday(history, null)).toEqual(history);
   });
 });
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import type { DailyLog, Unit } from '@/domain/types';
-import { recentSummaries, summarizeWindow, type DaySummary } from '@/domain/history';
+import { mergeToday, recentSummaries, summarizeWindow, type DaySummary } from '@/domain/history';
 import { toDisplay, unitLabel } from '@/domain/units';
 import { Segmented } from './controls';
 
@@ -97,16 +97,21 @@ const legendItem: React.CSSProperties = { display: 'flex', alignItems: 'center',
 
 export function History({
   history,
+  today,
   unit,
   onClose,
 }: {
   history: DailyLog[];
+  today: DailyLog;
   unit: Unit;
   onClose: () => void;
 }) {
   const [range, setRange] = useState<Range>('7');
   const days = range === '7' ? 7 : 30;
-  const summaries = useMemo(() => recentSummaries(history, days), [history, days]);
+  const summaries = useMemo(
+    () => recentSummaries(mergeToday(history, today), days),
+    [history, today, days],
+  );
   const stats = useMemo(() => summarizeWindow(summaries), [summaries]);
   const hasData = summaries.length > 0;
 

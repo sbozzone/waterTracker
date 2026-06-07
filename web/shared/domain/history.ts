@@ -33,6 +33,21 @@ export function summarizeDay(log: DailyLog): DaySummary {
 }
 
 /**
+ * Combine archived logs with the in-progress day so the chart can show a live
+ * trailing bar for today. Today replaces any archived entry sharing its dayKey
+ * (defensive — rollover should already prevent overlap).
+ */
+export function mergeToday(
+  history: DailyLog[],
+  today: DailyLog | null | undefined,
+): DailyLog[] {
+  if (!today) {
+    return history;
+  }
+  return [...history.filter(log => log.dayKey !== today.dayKey), today];
+}
+
+/**
  * Build chart-ready summaries from archived logs: sorted oldest→newest by day
  * and limited to the most recent `days`.
  */

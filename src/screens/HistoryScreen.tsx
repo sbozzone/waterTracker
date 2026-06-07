@@ -4,7 +4,7 @@ import { useFocusEffect } from '@react-navigation/native';
 import type { DailyLog } from '@/domain/types';
 import { useHydrationStore } from '@/store/useHydrationStore';
 import { storage } from '@/services/storage';
-import { recentSummaries, summarizeWindow } from '@/domain/history';
+import { mergeToday, recentSummaries, summarizeWindow } from '@/domain/history';
 import { toDisplay, unitLabel } from '@/domain/units';
 import { HistoryChart, ChartLegend } from '@/components/HistoryChart';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -23,6 +23,7 @@ function Stat({ value, label }: { value: string; label: string }) {
 
 export function HistoryScreen() {
   const unit = useHydrationStore(s => s.settings.unit);
+  const today = useHydrationStore(s => s.today);
   const [history, setHistory] = useState<DailyLog[]>([]);
   const [range, setRange] = useState<Range>('7');
 
@@ -43,7 +44,10 @@ export function HistoryScreen() {
   );
 
   const days = range === '7' ? 7 : 30;
-  const summaries = useMemo(() => recentSummaries(history, days), [history, days]);
+  const summaries = useMemo(
+    () => recentSummaries(mergeToday(history, today), days),
+    [history, today, days],
+  );
   const stats = useMemo(() => summarizeWindow(summaries), [summaries]);
 
   const hasData = summaries.length > 0;

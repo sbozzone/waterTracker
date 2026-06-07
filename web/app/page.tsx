@@ -46,7 +46,7 @@ export default function Page() {
     );
   } else if (showHistory) {
     content = (
-      <History history={storage.getHistory()} unit={app.settings.unit} onClose={() => setShowHistory(false)} />
+      <History history={storage.getHistory()} today={app.today} unit={app.settings.unit} onClose={() => setShowHistory(false)} />
     );
   } else {
     content = (
