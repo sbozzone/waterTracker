@@ -1,7 +1,9 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import type { Unit, Vessel } from '@/domain/types';
-import { colors, radius, shadow, spacing, typography } from '@/theme';
+import { radius, spacing, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
 import { formatVolume, ozToMl } from '@/domain/units';
 import { QUICK_OZ_SIZES } from '@/data/vessels';
 
@@ -12,10 +14,11 @@ interface Props {
 }
 
 /**
- * Frictionless logging. One big button logs the default vessel; chips below
- * cover other common sizes. Minimum taps to record a drink: one.
+ * Frictionless logging. One big glass button logs the default vessel; frosted
+ * chips below cover other common sizes. Minimum taps to record a drink: one.
  */
 export function QuickLogBar({ defaultVessel, unit, onLog }: Props) {
+  const t = useTheme();
   return (
     <View style={styles.wrap}>
       <Pressable
@@ -23,6 +26,16 @@ export function QuickLogBar({ defaultVessel, unit, onLog }: Props) {
         accessibilityLabel={`Log ${defaultVessel.label}`}
         onPress={() => onLog(defaultVessel.volumeMl)}
         style={({ pressed }) => [styles.primary, pressed && styles.pressed]}>
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="qlGrad" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#4fc0f8" />
+              <Stop offset="0.55" stopColor={t.brand.primary} />
+              <Stop offset="1" stopColor={t.brand.waterDeep} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" rx={radius.lg} fill="url(#qlGrad)" />
+        </Svg>
         <Text style={styles.primaryLabel}>+ {defaultVessel.label}</Text>
         <Text style={styles.primarySub}>
           {formatVolume(defaultVessel.volumeMl, unit)}
@@ -37,8 +50,14 @@ export function QuickLogBar({ defaultVessel, unit, onLog }: Props) {
               key={oz}
               accessibilityRole="button"
               onPress={() => onLog(ml)}
-              style={({ pressed }) => [styles.chip, pressed && styles.pressed]}>
-              <Text style={styles.chipText}>{formatVolume(ml, unit)}</Text>
+              style={({ pressed }) => [
+                styles.chip,
+                { backgroundColor: t.surface, borderColor: t.stroke },
+                pressed && styles.chipPressed,
+              ]}>
+              <Text style={[styles.chipText, { color: t.textOnGlass }]}>
+                {formatVolume(ml, unit)}
+              </Text>
             </Pressable>
           );
         })}
@@ -51,15 +70,20 @@ const styles = StyleSheet.create({
   wrap: { width: '100%', alignItems: 'center' },
   primary: {
     width: '100%',
-    backgroundColor: colors.primary,
     borderRadius: radius.lg,
     paddingVertical: spacing.lg,
     alignItems: 'center',
-    ...shadow,
+    justifyContent: 'center',
+    overflow: 'hidden',
+    shadowColor: '#1668c9',
+    shadowOpacity: 0.4,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 6,
   },
-  primaryLabel: { ...typography.title, color: colors.white },
-  primarySub: { ...typography.caption, color: colors.white, opacity: 0.9, marginTop: 2 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
+  primaryLabel: { ...typography.title, color: '#fff', fontWeight: '800' },
+  primarySub: { ...typography.caption, color: '#fff', opacity: 0.9, marginTop: 2 },
+  pressed: { transform: [{ scale: 0.97 }] },
   chips: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -68,12 +92,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   chip: {
-    backgroundColor: colors.surface,
     borderRadius: radius.pill,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
-    borderWidth: 1,
-    borderColor: colors.ring,
+    borderWidth: StyleSheet.hairlineWidth * 2,
   },
-  chipText: { ...typography.caption, color: colors.primaryDk, fontWeight: '700' },
+  chipPressed: { transform: [{ scale: 0.9 }] },
+  chipText: { ...typography.caption, fontWeight: '800' },
 });

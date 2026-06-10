@@ -6,11 +6,12 @@ import { ozToMl, toDisplay, unitLabel } from '@/domain/units';
 import { Segmented, Stepper, TimeStepper, Toggle } from './controls';
 import { VesselPicker } from './VesselPicker';
 import { GoalCalculator } from './GoalCalculator';
+import { BackIcon } from './Icons';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div style={{ marginBottom: 24 }}>
-      <div style={{ fontSize: 12, color: 'var(--text-lo)', textTransform: 'uppercase', letterSpacing: 1, marginBottom: 8, marginLeft: 8 }}>
+    <div style={{ marginBottom: 22 }}>
+      <div className="section-label" style={{ marginBottom: 8, marginLeft: 10 }}>
         {title}
       </div>
       <div className="card">{children}</div>
@@ -39,10 +40,12 @@ export function Settings({
   const [showCalc, setShowCalc] = useState(false);
 
   return (
-    <div className="phone">
+    <div className="screen">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px' }}>
-        <button onClick={onClose} aria-label="Back" style={{ fontSize: 22, color: 'var(--primary-dk)' }}>‹</button>
-        <h2 className="h-sub" style={{ margin: 0 }}>Settings</h2>
+        <button onClick={onClose} aria-label="Back" className="icon-btn" style={{ width: 40, height: 40 }}>
+          <BackIcon size={18} />
+        </button>
+        <h2 className="h-title" style={{ margin: 0, fontSize: 22 }}>Settings</h2>
       </div>
       <div className="scroll">
         <Section title="Daily goal">
@@ -65,7 +68,7 @@ export function Settings({
             style={{ height: 44, fontSize: 15, marginTop: 16 }}
             onClick={() => setShowCalc(true)}
           >
-            🧮 Calculate from body weight
+            Calculate from body weight
           </button>
         </Section>
 
@@ -108,7 +111,7 @@ export function Settings({
           </Row>
         </Section>
 
-        <p className="muted center" style={{ fontSize: 12 }}>Hydrate Better · drink ahead, sleep easy 🌊</p>
+        <p className="muted center" style={{ fontSize: 12 }}>Hydrate Better · drink ahead, sleep easy</p>
       </div>
 
       {showCalc && (

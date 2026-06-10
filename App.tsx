@@ -8,7 +8,8 @@ import { StatusBar } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { RootNavigator } from '@/navigation/RootNavigator';
 import { ensureChannel } from '@/services/notifications';
-import { colors } from '@/theme';
+import { ThemeProvider } from '@/theme/ThemeContext';
+import { devNowOverride } from '@/theme/devPhase';
 
 function App() {
   useEffect(() => {
@@ -18,8 +19,11 @@ function App() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" backgroundColor={colors.bg} />
-      <RootNavigator />
+      <ThemeProvider now={devNowOverride()}>
+        {/* Bar style adapts to phase inside RootNavigator via useTheme. */}
+        <StatusBar translucent backgroundColor="transparent" />
+        <RootNavigator />
+      </ThemeProvider>
     </SafeAreaProvider>
   );
 }

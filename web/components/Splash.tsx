@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { DropFillIcon } from './Icons';
 
 export function Splash({
   dismissable = false,
@@ -15,10 +16,9 @@ export function Splash({
 
   return (
     <div
-      className="phone"
+      className="screen"
       onClick={dismissable ? () => onDismiss?.(dontShow) : undefined}
       style={{
-        background: 'linear-gradient(180deg,#EAF6FD,#D6ECF7)',
         alignItems: 'center',
         justifyContent: 'center',
         cursor: dismissable ? 'pointer' : 'default',
@@ -26,14 +26,41 @@ export function Splash({
       role={dismissable ? 'button' : undefined}
       aria-label={dismissable ? 'Tap to continue' : undefined}
     >
-      <div className="fade-in" style={{ textAlign: 'center' }}>
-        <div style={{ fontSize: 80, lineHeight: 1 }}>💧</div>
-        <div style={{ fontSize: 44, fontWeight: 800, color: 'var(--primary-dk)', letterSpacing: -0.5, marginTop: 12 }}>
+      <div className="pop-in" style={{ textAlign: 'center', padding: 24 }}>
+        <div
+          style={{
+            width: 112,
+            height: 112,
+            margin: '0 auto',
+            borderRadius: 40,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            color: '#fff',
+            background: 'linear-gradient(150deg, var(--water-top), var(--water-deep))',
+            boxShadow:
+              '0 20px 44px rgba(22,104,201,0.45), inset 0 2px 2px rgba(255,255,255,0.5)',
+            animation: 'splashBob 3.2s ease-in-out infinite',
+          }}
+        >
+          <DropFillIcon size={62} />
+        </div>
+        <div
+          style={{
+            fontSize: 42,
+            fontWeight: 800,
+            letterSpacing: '-1px',
+            marginTop: 22,
+            color: 'var(--text-hi)',
+          }}
+        >
           Hydrate Better
         </div>
-        <div className="muted" style={{ marginTop: 8 }}>Win your day early. Hydrate ahead.</div>
+        <div className="muted" style={{ marginTop: 8, fontSize: 16, fontWeight: 500 }}>
+          Win your day early. Hydrate ahead.
+        </div>
         {dismissable && (
-          <div className="muted" style={{ marginTop: 28, fontSize: 13, opacity: 0.8 }}>
+          <div className="glass-pill" style={{ marginTop: 30, fontSize: 13 }}>
             Tap anywhere to continue
           </div>
         )}
@@ -65,6 +92,13 @@ export function Splash({
           Don&apos;t show this again
         </label>
       )}
+
+      <style>{`
+        @keyframes splashBob {
+          0%, 100% { transform: translateY(0) rotate(-2deg); }
+          50% { transform: translateY(-10px) rotate(2deg); }
+        }
+      `}</style>
     </div>
   );
 }

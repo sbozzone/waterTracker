@@ -4,8 +4,10 @@ import { useMemo, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import type { DailyLog, Unit } from '@/domain/types';
 import { mergeToday, recentSummaries, summarizeWindow, type DaySummary } from '@/domain/history';
+import { bestStreak, currentStreak } from '@/domain/streak';
 import { toDisplay, unitLabel } from '@/domain/units';
 import { Segmented } from './controls';
+import { BackIcon, DropIcon, FlameIcon } from './Icons';
 
 type Range = '7' | '30';
 
@@ -31,6 +33,16 @@ function Chart({ summaries }: { summaries: DaySummary[] }) {
       preserveAspectRatio="none"
       role="img"
       aria-label="Daily intake versus goal">
+      <defs>
+        <linearGradient id="barMet" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#4ad19a" />
+          <stop offset="100%" stopColor="var(--ahead)" />
+        </linearGradient>
+        <linearGradient id="barUnder" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="var(--water-top)" />
+          <stop offset="100%" stopColor="var(--water-deep)" />
+        </linearGradient>
+      </defs>
       {summaries.map((s, i) => {
         const cx = PAD.left + slot * i + slot / 2;
         const x = cx - barW / 2;
@@ -41,13 +53,15 @@ function Chart({ summaries }: { summaries: DaySummary[] }) {
         return (
           <g key={s.dayKey}>
             <rect
+              className="grow-bar"
               x={x}
               y={barTop}
               width={barW}
               height={barH}
               rx={3}
-              fill={s.goalMet ? 'var(--ahead)' : 'var(--primary)'}
-              opacity={s.goalMet ? 1 : 0.85}
+              fill={s.goalMet ? 'url(#barMet)' : 'url(#barUnder)'}
+              opacity={s.goalMet ? 1 : 0.9}
+              style={{ animationDelay: `${i * 0.035}s`, transformBox: 'fill-box' }}
             />
             <line
               x1={cx - barW / 2 - 1}
@@ -63,6 +77,7 @@ function Chart({ summaries }: { summaries: DaySummary[] }) {
                 x={cx}
                 y={HEIGHT - 8}
                 fontSize={10}
+                fontWeight={600}
                 fill="var(--text-lo)"
                 textAnchor="middle"
                 // viewBox is non-uniformly scaled; keep label glyphs upright/legible
@@ -77,11 +92,24 @@ function Chart({ summaries }: { summaries: DaySummary[] }) {
   );
 }
 
-function Stat({ value, label }: { value: string; label: string }) {
+function Stat({ value, label, icon }: { value: string; label: string; icon?: React.ReactNode }) {
   return (
-    <div className="card" style={{ flex: 1, textAlign: 'center', padding: '20px 8px' }}>
-      <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--primary-dk)' }}>{value}</div>
-      <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>{label}</div>
+    <div className="card rise-in" style={{ flex: 1, textAlign: 'center', padding: '18px 8px' }}>
+      <div
+        style={{
+          fontSize: 22,
+          fontWeight: 800,
+          color: 'var(--primary-dk)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 6,
+        }}
+      >
+        {icon}
+        {value}
+      </div>
+      <div className="muted" style={{ fontSize: 12, fontWeight: 600, marginTop: 4 }}>{label}</div>
     </div>
   );
 }
@@ -113,13 +141,17 @@ export function History({
     [history, today, days],
   );
   const stats = useMemo(() => summarizeWindow(summaries), [summaries]);
+  const streakNow = useMemo(() => currentStreak(history, today), [history, today]);
+  const streakBest = useMemo(() => bestStreak(history, today), [history, today]);
   const hasData = summaries.length > 0;
 
   return (
-    <div className="phone">
+    <div className="screen">
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px' }}>
-        <button onClick={onClose} aria-label="Back" style={{ fontSize: 22, color: 'var(--primary-dk)' }}>‹</button>
-        <h2 className="h-sub" style={{ margin: 0 }}>History</h2>
+        <button onClick={onClose} aria-label="Back" className="icon-btn" style={{ width: 40, height: 40 }}>
+          <BackIcon size={18} />
+        </button>
+        <h2 className="h-title" style={{ margin: 0, fontSize: 22 }}>History</h2>
       </div>
 
       <div className="scroll">
@@ -129,9 +161,22 @@ export function History({
           onChange={setRange}
         />
 
+        <div style={{ display: 'flex', gap: 14, marginTop: 20 }}>
+          <Stat
+            value={String(streakNow)}
+            label="Current streak"
+            icon={
+              <span className="flame" style={{ color: '#ff9f43', display: 'inline-flex' }}>
+                <FlameIcon size={19} />
+              </span>
+            }
+          />
+          <Stat value={String(streakBest)} label="Best streak" />
+        </div>
+
         {hasData ? (
           <>
-            <div className="card" style={{ marginTop: 24 }}>
+            <div className="card" style={{ marginTop: 14 }} key={range}>
               <Chart summaries={summaries} />
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, justifyContent: 'center', marginTop: 8 }}>
                 <span style={legendItem}><span style={swatch('var(--ahead)')} /><span className="muted" style={{ fontSize: 13 }}>Goal met</span></span>
@@ -140,7 +185,7 @@ export function History({
               </div>
             </div>
 
-            <div style={{ display: 'flex', gap: 16, marginTop: 24 }}>
+            <div style={{ display: 'flex', gap: 14, marginTop: 14 }}>
               <Stat value={`${stats.goalsMet}/${stats.dayCount}`} label="Days goal met" />
               <Stat value={`${Math.round(stats.averageFraction * 100)}%`} label="Avg of goal" />
               <Stat value={`${toDisplay(stats.averageConsumedMl, unit)} ${unitLabel(unit)}`} label="Avg per day" />
@@ -148,7 +193,23 @@ export function History({
           </>
         ) : (
           <div className="center" style={{ marginTop: 48, padding: '0 16px' }}>
-            <div className="h-sub">No history yet 💧</div>
+            <div
+              style={{
+                width: 64,
+                height: 64,
+                margin: '0 auto 14px',
+                borderRadius: 24,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                background: 'linear-gradient(150deg, var(--water-top), var(--water-deep))',
+                boxShadow: '0 12px 26px rgba(22,104,201,0.35)',
+              }}
+            >
+              <DropIcon size={30} />
+            </div>
+            <div className="h-sub">No history yet</div>
             <p className="muted" style={{ marginTop: 8, lineHeight: 1.5 }}>
               Each completed day is saved here automatically. Check back tomorrow to start seeing how you
               trend against your goal.

@@ -12,6 +12,7 @@ export const DEFAULT_SETTINGS: Settings = {
   maxIntervalMin: 120,
   remindersEnabled: true,
   soundEnabled: true,
+  showSplash: true,
   frontLoadBias: 0.65,
 };
 

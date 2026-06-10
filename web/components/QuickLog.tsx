@@ -3,6 +3,7 @@
 import type { Unit, Vessel } from '@/domain/types';
 import { formatVolume, ozToMl } from '@/domain/units';
 import { QUICK_OZ_SIZES } from '@/data/vessels';
+import { DropFillIcon } from './Icons';
 
 export function QuickLog({
   defaultVessel,
@@ -17,19 +18,28 @@ export function QuickLog({
     <div style={{ width: '100%' }}>
       <button
         className="btn-primary"
-        style={{ height: 92, flexDirection: 'column', display: 'flex', gap: 2, justifyContent: 'center' }}
+        style={{ height: 84 }}
         onClick={() => onLog(defaultVessel.volumeMl)}
         aria-label={`Log ${defaultVessel.label}`}
       >
-        <span style={{ fontSize: 24, fontWeight: 800 }}>+ {defaultVessel.label}</span>
-        <span style={{ fontSize: 13, opacity: 0.9 }}>{formatVolume(defaultVessel.volumeMl, unit)}</span>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+          <DropFillIcon size={30} />
+          <span style={{ textAlign: 'left' }}>
+            <span style={{ display: 'block', fontSize: 22, fontWeight: 800, lineHeight: 1.15 }}>
+              {defaultVessel.label}
+            </span>
+            <span style={{ display: 'block', fontSize: 13, fontWeight: 600, opacity: 0.92 }}>
+              tap to log {formatVolume(defaultVessel.volumeMl, unit)}
+            </span>
+          </span>
+        </span>
       </button>
-      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 16 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 14 }}>
         {QUICK_OZ_SIZES.map(o => {
           const ml = Math.round(ozToMl(o));
           return (
             <button key={o} className="chip" onClick={() => onLog(ml)}>
-              {formatVolume(ml, unit)}
+              +{formatVolume(ml, unit)}
             </button>
           );
         })}

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, typography } from '@/theme';
+import { radius, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
 
 interface Props {
   value: number;
@@ -12,24 +13,26 @@ interface Props {
 }
 
 export function Stepper({ value, onChange, step, min = 0, max = Infinity, format }: Props) {
+  const t = useTheme();
   const dec = () => onChange(Math.max(min, value - step));
   const inc = () => onChange(Math.min(max, value + step));
+  const btn = { backgroundColor: t.surface, borderColor: t.stroke };
   return (
     <View style={styles.row}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Decrease"
         onPress={dec}
-        style={({ pressed }) => [styles.btn, pressed && styles.pressed]}>
-        <Text style={styles.btnText}>−</Text>
+        style={({ pressed }) => [styles.btn, btn, pressed && styles.pressed]}>
+        <Text style={[styles.btnText, { color: t.primaryDk }]}>−</Text>
       </Pressable>
-      <Text style={styles.value}>{format(value)}</Text>
+      <Text style={[styles.value, { color: t.textHi }]}>{format(value)}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Increase"
         onPress={inc}
-        style={({ pressed }) => [styles.btn, pressed && styles.pressed]}>
-        <Text style={styles.btnText}>+</Text>
+        style={({ pressed }) => [styles.btn, btn, pressed && styles.pressed]}>
+        <Text style={[styles.btnText, { color: t.primaryDk }]}>+</Text>
       </Pressable>
     </View>
   );
@@ -41,15 +44,14 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceAlt,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  pressed: { opacity: 0.7 },
-  btnText: { fontSize: 28, color: colors.primaryDk, fontWeight: '700' },
+  pressed: { transform: [{ scale: 0.9 }] },
+  btnText: { fontSize: 28, fontWeight: '700' },
   value: {
     ...typography.display,
-    color: colors.textHi,
     minWidth: 160,
     textAlign: 'center',
   },

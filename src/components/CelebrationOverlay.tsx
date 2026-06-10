@@ -2,7 +2,10 @@ import React, { useEffect, useRef } from 'react';
 import { Dimensions, Modal, StyleSheet, Text, View } from 'react-native';
 import ConfettiCannon from 'react-native-confetti-cannon';
 import { PrimaryButton } from './PrimaryButton';
-import { colors, radius, shadow, spacing, typography } from '@/theme';
+import { GlassCard } from './glass';
+import { TrophyIcon } from './Icons';
+import { spacing, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
 import { playCelebration } from '@/services/sound';
 
 interface Props {
@@ -13,8 +16,9 @@ interface Props {
 
 const { width } = Dimensions.get('window');
 
-/** Goal-completion celebration: confetti + chime + warm message. */
+/** Goal-completion celebration: confetti + chime + warm glass message. */
 export function CelebrationOverlay({ visible, soundEnabled, onDismiss }: Props) {
+  const t = useTheme();
   const played = useRef(false);
 
   useEffect(() => {
@@ -32,23 +36,20 @@ export function CelebrationOverlay({ visible, soundEnabled, onDismiss }: Props) 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
       <View style={styles.backdrop}>
-        {visible && (
-          <ConfettiCannon
-            count={140}
-            origin={{ x: width / 2, y: 0 }}
-            fadeOut
-            autoStart
-          />
+        {visible && !t.reduceMotion && (
+          <ConfettiCannon count={140} origin={{ x: width / 2, y: 0 }} fadeOut autoStart />
         )}
-        <View style={styles.card}>
-          <Text style={styles.emoji}>🎉</Text>
-          <Text style={styles.title}>Goal complete!</Text>
-          <Text style={styles.body}>
+        <GlassCard strong style={styles.card}>
+          <View style={styles.badge}>
+            <TrophyIcon size={34} color="#fff" />
+          </View>
+          <Text style={[styles.title, { color: t.textHi }]}>Goal complete!</Text>
+          <Text style={[styles.body, { color: t.textLo }]}>
             You hit your hydration goal — and you did it early. Your evening self
-            is grateful. 🌊
+            is grateful.
           </Text>
           <PrimaryButton label="Nice!" onPress={onDismiss} style={styles.btn} />
-        </View>
+        </GlassCard>
       </View>
     </Modal>
   );
@@ -57,24 +58,24 @@ export function CelebrationOverlay({ visible, soundEnabled, onDismiss }: Props) 
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(10,42,58,0.45)',
+    backgroundColor: 'rgba(6,16,38,0.5)',
     alignItems: 'center',
     justifyContent: 'center',
     padding: spacing.xl,
   },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    padding: spacing.xl,
+  card: { alignItems: 'center', width: '100%' },
+  badge: {
+    width: 72,
+    height: 72,
+    borderRadius: 24,
+    backgroundColor: '#2f9bf2',
     alignItems: 'center',
-    width: '100%',
-    ...shadow,
+    justifyContent: 'center',
+    marginBottom: spacing.md,
   },
-  emoji: { fontSize: 56, marginBottom: spacing.sm },
-  title: { ...typography.title, color: colors.textHi, marginBottom: spacing.sm },
+  title: { ...typography.title, marginBottom: spacing.sm },
   body: {
     ...typography.body,
-    color: colors.textLo,
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: spacing.lg,
