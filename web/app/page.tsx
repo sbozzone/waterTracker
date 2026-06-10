@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useApp } from '~/lib/useApp';
+import { Ambient, dayPhase } from '~/components/Ambient';
 import { Splash } from '~/components/Splash';
 import { Onboarding } from '~/components/Onboarding';
 import { Home } from '~/components/Home';
@@ -58,9 +59,14 @@ export default function Page() {
     );
   }
 
+  // SSR has no reliable clock vs. the client; render a fixed phase until the
+  // app hydrates so the data-phase attribute matches and React can take over.
+  const phase = app.hydrated ? dayPhase(app.now) : 'day';
+
   return (
     <div className="shell">
-      <div style={{ position: 'relative', width: '100%', maxWidth: 440 }}>
+      <div className="phone" data-phase={phase}>
+        <Ambient phase={phase} />
         {content}
         <Celebration
           visible={app.celebrate}

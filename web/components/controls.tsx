@@ -7,10 +7,13 @@ const roundBtn: React.CSSProperties = {
   width: 56,
   height: 56,
   borderRadius: 999,
-  background: 'var(--surface-alt)',
+  background: 'var(--surface)',
+  border: '1px solid var(--stroke)',
+  boxShadow: 'var(--shadow-soft)',
   color: 'var(--primary-dk)',
   fontSize: 28,
   fontWeight: 700,
+  transition: 'transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1)',
 };
 
 const centerStyle: React.CSSProperties = {
@@ -139,7 +142,18 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div style={{ display: 'flex', gap: 4, background: 'var(--surface-alt)', borderRadius: 16, padding: 4 }}>
+    <div
+      style={{
+        display: 'flex',
+        gap: 4,
+        background: 'var(--surface-dim)',
+        border: '1px solid var(--stroke)',
+        borderRadius: 18,
+        padding: 4,
+        backdropFilter: 'blur(12px)',
+        WebkitBackdropFilter: 'blur(12px)',
+      }}
+    >
       {segments.map(s => {
         const active = s.value === value;
         return (
@@ -149,14 +163,16 @@ export function Segmented<T extends string>({
             style={{
               flex: 1,
               padding: '12px 8px',
-              borderRadius: 12,
-              background: active ? 'var(--surface)' : 'transparent',
+              borderRadius: 14,
+              background: active ? 'var(--surface-strong)' : 'transparent',
               color: active ? 'var(--primary-dk)' : 'var(--text-lo)',
-              fontWeight: 600,
+              fontWeight: 700,
+              boxShadow: active ? 'var(--shadow-soft)' : 'none',
+              transition: 'background 0.25s ease, box-shadow 0.25s ease, color 0.25s ease',
             }}
           >
-            <div style={{ fontSize: 16 }}>{s.label}</div>
-            {s.sub && <div style={{ fontSize: 12, color: active ? 'var(--primary)' : 'var(--text-lo)' }}>{s.sub}</div>}
+            <div style={{ fontSize: 15.5 }}>{s.label}</div>
+            {s.sub && <div style={{ fontSize: 12, fontWeight: 600, color: active ? 'var(--primary-dk)' : 'var(--text-lo)', opacity: 0.85 }}>{s.sub}</div>}
           </button>
         );
       })}
@@ -180,9 +196,12 @@ export function Toggle({
         width: 52,
         height: 30,
         borderRadius: 999,
-        background: checked ? 'var(--primary)' : 'var(--ring)',
+        background: checked
+          ? 'linear-gradient(135deg, var(--water-top), var(--water-deep))'
+          : 'var(--track)',
+        border: '1px solid var(--stroke)',
         position: 'relative',
-        transition: 'background 0.2s',
+        transition: 'background 0.25s ease',
       }}
     >
       <span

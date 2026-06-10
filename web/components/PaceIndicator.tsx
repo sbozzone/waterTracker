@@ -30,19 +30,13 @@ export function PaceIndicator({
       ? 'right on your line'
       : `${sign}${formatVolume(Math.abs(deltaMl), unit)} ${deltaMl >= 0 ? 'ahead' : 'behind'}`;
   return (
-    <div
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 8,
-        padding: '8px 16px',
-        borderRadius: 999,
-        background: `color-mix(in srgb, ${tint} 13%, transparent)`,
-      }}
-    >
-      <span style={{ width: 8, height: 8, borderRadius: 4, background: tint }} />
-      <span style={{ fontSize: 13, fontWeight: 700, color: tint }}>{LABEL[status]}</span>
-      <span style={{ fontSize: 13, color: 'var(--text-lo)' }}>· {detail}</span>
+    <div className="glass-pill">
+      <span
+        className="pulse-dot"
+        style={{ width: 9, height: 9, borderRadius: 5, background: tint, color: tint }}
+      />
+      <span style={{ fontSize: 13, fontWeight: 800, color: tint }}>{LABEL[status]}</span>
+      <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-lo)' }}>· {detail}</span>
     </div>
   );
 }

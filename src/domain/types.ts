@@ -32,6 +32,8 @@ export interface Settings {
   remindersEnabled: boolean;
   /** Play a chime on goal completion. */
   soundEnabled: boolean;
+  /** Show the splash screen on launch (dismissed by tapping). */
+  showSplash: boolean;
   /**
    * Front-loading strength, 0..1. 0 = linear pacing, higher = more intake
    * expected earlier in the day. Default ~0.65.

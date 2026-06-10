@@ -11,5 +11,15 @@ export const VESSEL_PRESETS: Vessel[] = [
 export const DEFAULT_VESSEL: Vessel =
   VESSEL_PRESETS.find(v => v.id === 'bottle') ?? VESSEL_PRESETS[0];
 
+/** Starting size for a brand-new custom vessel (20 oz). */
+export const CUSTOM_VESSEL_DEFAULT_ML = Math.round(ozToMl(20));
+
+/** Build a custom vessel of the given size. */
+export const makeCustomVessel = (volumeMl: number): Vessel => ({
+  id: 'custom',
+  label: 'Custom',
+  volumeMl,
+});
+
 /** Quick-log chip sizes offered on the Home screen, in oz. */
 export const QUICK_OZ_SIZES = [8, 12, 17, 24];
