@@ -1,4 +1,4 @@
-/** Calming, water-inspired design tokens. */
+/** Calming, water-inspired design tokens — "Liquid Glass" design system. */
 
 import type { PaceStatus } from '@/domain/types';
 
@@ -40,3 +40,6 @@ export const shadow = {
   shadowOffset: { width: 0, height: 6 },
   elevation: 3,
 };
+
+export * from './phases';
+export * from './ThemeContext';
