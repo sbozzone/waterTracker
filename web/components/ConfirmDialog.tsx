@@ -24,7 +24,9 @@ export function ConfirmDialog({
         position: 'absolute',
         inset: 0,
         zIndex: 40,
-        background: 'rgba(10,42,58,0.35)',
+        background: 'rgba(6, 22, 48, 0.4)',
+        backdropFilter: 'blur(6px)',
+        WebkitBackdropFilter: 'blur(6px)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -36,18 +38,18 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="card fade-in"
-        style={{ width: '100%', maxWidth: 320 }}
+        className="card pop-in"
+        style={{ width: '100%', maxWidth: 320, background: 'var(--surface-strong)' }}
       >
         <div className="h-sub" style={{ marginBottom: message ? 8 : 20 }}>{title}</div>
         {message && (
-          <div className="muted" style={{ fontSize: 14, marginBottom: 20 }}>{message}</div>
+          <div className="muted" style={{ fontSize: 14, marginBottom: 20, lineHeight: 1.45 }}>{message}</div>
         )}
         <div style={{ display: 'flex', gap: 12 }}>
-          <button className="btn-ghost" style={{ height: 48, fontSize: 16 }} onClick={onCancel}>
+          <button className="btn-ghost" style={{ height: 48, fontSize: 15 }} onClick={onCancel}>
             {cancelLabel}
           </button>
-          <button className="btn-primary" style={{ height: 48, fontSize: 16 }} onClick={onConfirm}>
+          <button className="btn-primary" style={{ height: 48, fontSize: 15 }} onClick={onConfirm}>
             {confirmLabel}
           </button>
         </div>

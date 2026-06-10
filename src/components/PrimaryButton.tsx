@@ -4,9 +4,12 @@ import {
   Pressable,
   StyleSheet,
   Text,
+  View,
   type ViewStyle,
 } from 'react-native';
-import { colors, radius, spacing, typography } from '@/theme';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { radius, spacing, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
 
 interface Props {
   label: string;
@@ -17,6 +20,7 @@ interface Props {
   style?: ViewStyle;
 }
 
+/** Glassmorphic primary action. Solid = water gradient pill; ghost = frosted. */
 export function PrimaryButton({
   label,
   onPress,
@@ -25,6 +29,7 @@ export function PrimaryButton({
   loading,
   style,
 }: Props) {
+  const t = useTheme();
   const solid = variant === 'solid';
   return (
     <Pressable
@@ -33,18 +38,32 @@ export function PrimaryButton({
       disabled={disabled || loading}
       style={({ pressed }) => [
         styles.base,
-        solid ? styles.solid : styles.ghost,
+        solid ? styles.solid : { backgroundColor: t.surfaceDim, borderColor: t.stroke, borderWidth: StyleSheet.hairlineWidth * 2 },
         (disabled || loading) && styles.disabled,
         pressed && styles.pressed,
         style,
       ]}>
-      {loading ? (
-        <ActivityIndicator color={solid ? colors.white : colors.primary} />
-      ) : (
-        <Text style={[styles.label, solid ? styles.labelSolid : styles.labelGhost]}>
-          {label}
-        </Text>
+      {solid && (
+        <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
+          <Defs>
+            <LinearGradient id="btnGrad" x1="0" y1="0" x2="1" y2="1">
+              <Stop offset="0" stopColor="#4fc0f8" />
+              <Stop offset="0.55" stopColor={t.brand.primary} />
+              <Stop offset="1" stopColor={t.brand.waterDeep} />
+            </LinearGradient>
+          </Defs>
+          <Rect x="0" y="0" width="100%" height="100%" rx={28} fill="url(#btnGrad)" />
+        </Svg>
       )}
+      <View style={styles.inner}>
+        {loading ? (
+          <ActivityIndicator color={solid ? '#fff' : t.brand.primary} />
+        ) : (
+          <Text style={[styles.label, { color: solid ? '#fff' : t.textOnGlass }]}>
+            {label}
+          </Text>
+        )}
+      </View>
     </Pressable>
   );
 }
@@ -56,12 +75,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xl,
+    overflow: 'hidden',
   },
-  solid: { backgroundColor: colors.primary },
-  ghost: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary },
-  disabled: { opacity: 0.45 },
-  pressed: { opacity: 0.85, transform: [{ scale: 0.98 }] },
-  label: { ...typography.subtitle },
-  labelSolid: { color: colors.white },
-  labelGhost: { color: colors.primary },
+  solid: {
+    shadowColor: '#1668c9',
+    shadowOpacity: 0.45,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 6,
+  },
+  inner: { alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.5 },
+  pressed: { transform: [{ scale: 0.96 }] },
+  label: { ...typography.subtitle, fontWeight: '800' },
 });

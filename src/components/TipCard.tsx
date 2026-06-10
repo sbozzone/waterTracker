@@ -1,7 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { Tip } from '@/domain/tips';
-import { colors, radius, shadow, spacing, typography } from '@/theme';
+import { spacing, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
+import { GlassCard } from './glass';
+import { BulbIcon } from './Icons';
 
 interface Props {
   tip: Tip;
@@ -9,36 +12,32 @@ interface Props {
 }
 
 export function TipCard({ tip, onNext }: Props) {
+  const t = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="Next hydration tip"
       onPress={onNext}
-      style={styles.card}>
-      <View style={styles.row}>
-        <Text style={styles.emoji}>💡</Text>
-        <View style={styles.textWrap}>
-          <Text style={styles.title}>{tip.title}</Text>
-          <Text style={styles.body}>{tip.body}</Text>
+      style={styles.press}>
+      <GlassCard>
+        <View style={styles.row}>
+          <BulbIcon size={22} color={t.brand.accent} />
+          <View style={styles.textWrap}>
+            <Text style={[styles.title, { color: t.textHi }]}>{tip.title}</Text>
+            <Text style={[styles.body, { color: t.textLo }]}>{tip.body}</Text>
+          </View>
         </View>
-      </View>
-      <Text style={styles.hint}>Tap for another</Text>
+        <Text style={[styles.hint, { color: t.brand.accent }]}>Tap for another</Text>
+      </GlassCard>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-    width: '100%',
-    ...shadow,
-  },
-  row: { flexDirection: 'row', alignItems: 'flex-start' },
-  emoji: { fontSize: 22, marginRight: spacing.md },
+  press: { width: '100%' },
+  row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   textWrap: { flex: 1 },
-  title: { ...typography.subtitle, color: colors.textHi, marginBottom: 4 },
-  body: { ...typography.body, color: colors.textLo, lineHeight: 22 },
-  hint: { ...typography.caption, color: colors.accent, marginTop: spacing.sm, textAlign: 'right' },
+  title: { ...typography.subtitle, marginBottom: 4 },
+  body: { ...typography.body, lineHeight: 22 },
+  hint: { ...typography.caption, marginTop: spacing.sm, textAlign: 'right' },
 });

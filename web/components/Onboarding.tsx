@@ -23,7 +23,7 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
   };
 
   return (
-    <div className="phone">
+    <div className="screen">
       <div style={{ display: 'flex', justifyContent: 'center', gap: 8, padding: '24px 0' }}>
         {Array.from({ length: STEPS }).map((_, i) => (
           <span
@@ -32,8 +32,9 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
               width: i === step ? 24 : 8,
               height: 8,
               borderRadius: 4,
-              background: i === step ? 'var(--primary)' : 'var(--ring)',
-              transition: 'width 0.2s',
+              background: i === step ? 'var(--primary)' : 'var(--track)',
+              boxShadow: i === step ? '0 2px 8px rgba(22,104,201,0.4)' : 'none',
+              transition: 'width 0.25s cubic-bezier(0.34,1.56,0.64,1)',
             }}
           />
         ))}
@@ -72,8 +73,8 @@ export function Onboarding({ onDone }: { onDone: (s: Settings) => void }) {
                 </button>
               ))}
             </div>
-            <button className="btn-ghost" style={{ height: 44, fontSize: 15, width: 'auto', padding: '0 20px' }} onClick={() => setShowCalc(true)}>
-              🧮 Not sure? Calculate it for me
+            <button className="btn-ghost" style={{ height: 44, fontSize: 14, width: 'auto', padding: '0 20px' }} onClick={() => setShowCalc(true)}>
+              Not sure? Calculate it for me
             </button>
           </div>
         )}

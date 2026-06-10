@@ -30,6 +30,9 @@ means you're winning the day early.
 - **Encouraging, never guilt-inducing** — warm copy and a calming, water-themed
   design. "Behind" is a gentle amber, never an alarming red.
 - **Goal celebration** — confetti, a chime, and a positive message.
+- **Streaks** — consecutive goal-met days (`src/domain/streak.ts`), shown as a
+  flame badge on the web app's Home screen and as current/best stats in its
+  History view.
 - **Rotating hydration tips** — varied facts that avoid recent repeats.
 
 ---
@@ -156,4 +159,6 @@ supports them (a 30-day `history` ring buffer is persisted):
 
 - **History screen** — a past-days view (goal hit ✓/✗, daily total, completion
   time) backed by the stored daily snapshots.
-- **Streaks** — track consecutive goal-met days to reinforce habit formation.
+- **Streaks in the native app** — the domain logic (`src/domain/streak.ts`) and
+  the web UI ship today; surfacing the flame badge in the native Home/History
+  screens is the remaining piece.

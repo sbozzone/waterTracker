@@ -7,7 +7,6 @@ import { OnboardingScreen } from '@/screens/onboarding/OnboardingScreen';
 import { HomeScreen } from '@/screens/HomeScreen';
 import { HistoryScreen } from '@/screens/HistoryScreen';
 import { SettingsScreen } from '@/screens/SettingsScreen';
-import { colors } from '@/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -18,7 +17,8 @@ export function RootNavigator() {
         initialRouteName="Splash"
         screenOptions={{
           headerShown: false,
-          contentStyle: { backgroundColor: colors.bg },
+          // The ambient backdrop owns the background; keep screens transparent.
+          contentStyle: { backgroundColor: 'transparent' },
           animation: 'fade',
         }}>
         <Stack.Screen name="Splash" component={SplashScreen} />
@@ -27,12 +27,12 @@ export function RootNavigator() {
         <Stack.Screen
           name="History"
           component={HistoryScreen}
-          options={{ headerShown: true, title: 'History', animation: 'slide_from_right' }}
+          options={{ animation: 'slide_from_right' }}
         />
         <Stack.Screen
           name="Settings"
           component={SettingsScreen}
-          options={{ headerShown: true, title: 'Settings', animation: 'slide_from_right' }}
+          options={{ animation: 'slide_from_right' }}
         />
       </Stack.Navigator>
     </NavigationContainer>

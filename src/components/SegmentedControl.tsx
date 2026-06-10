@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { colors, radius, spacing, typography } from '@/theme';
+import { radius, spacing, typography } from '@/theme';
+import { useTheme } from '@/theme/ThemeContext';
 
 export interface Segment<T extends string> {
   value: T;
@@ -19,8 +20,9 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
 }: Props<T>) {
+  const t = useTheme();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: t.surfaceDim, borderColor: t.stroke }]}>
       {segments.map(seg => {
         const active = seg.value === value;
         return (
@@ -29,10 +31,25 @@ export function SegmentedControl<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(seg.value)}
-            style={[styles.item, active && styles.itemActive]}>
-            <Text style={[styles.label, active && styles.labelActive]}>{seg.label}</Text>
+            style={[
+              styles.item,
+              active && { backgroundColor: t.surfaceStrong },
+            ]}>
+            <Text
+              style={[
+                styles.label,
+                { color: active ? t.primaryDk : t.textLo },
+              ]}>
+              {seg.label}
+            </Text>
             {seg.sub ? (
-              <Text style={[styles.sub, active && styles.subActive]}>{seg.sub}</Text>
+              <Text
+                style={[
+                  styles.sub,
+                  { color: active ? t.primaryDk : t.textLo },
+                ]}>
+                {seg.sub}
+              </Text>
             ) : null}
           </Pressable>
         );
@@ -44,20 +61,17 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
-    backgroundColor: colors.surfaceAlt,
     borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth * 2,
     padding: spacing.xs,
     gap: spacing.xs,
   },
   item: {
     flex: 1,
     paddingVertical: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: radius.md - 2,
     alignItems: 'center',
   },
-  itemActive: { backgroundColor: colors.surface },
-  label: { ...typography.subtitle, color: colors.textLo },
-  labelActive: { color: colors.primaryDk },
-  sub: { ...typography.caption, color: colors.textLo, marginTop: 2 },
-  subActive: { color: colors.primary },
+  label: { ...typography.subtitle, fontWeight: '700' },
+  sub: { ...typography.caption, marginTop: 2, opacity: 0.85 },
 });

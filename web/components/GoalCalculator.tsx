@@ -13,14 +13,16 @@ import {
   isValidCalcInput,
 } from '@/domain/goalCalculator';
 import { Segmented } from './controls';
+import { BackIcon } from './Icons';
 
 const fieldStyle: React.CSSProperties = {
   width: '100%',
   padding: '12px 14px',
   borderRadius: 14,
-  border: '1.5px solid var(--ring)',
+  border: '1.5px solid var(--stroke)',
   background: 'var(--surface)',
   fontSize: 16,
+  fontWeight: 600,
   color: 'var(--text-hi)',
   fontFamily: 'inherit',
 };
@@ -78,12 +80,19 @@ export function GoalCalculator({
 
   return (
     <div
-      className="phone"
-      style={{ position: 'absolute', inset: 0, zIndex: 30, background: 'var(--bg)' }}
+      className="screen"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        zIndex: 30,
+        background: 'linear-gradient(180deg, var(--sky-1), var(--sky-2) 45%, var(--sky-3))',
+      }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '16px 20px' }}>
-        <button onClick={onClose} aria-label="Back" style={{ fontSize: 22, color: 'var(--primary-dk)' }}>‹</button>
-        <h2 className="h-sub" style={{ margin: 0 }}>Calculate my goal</h2>
+        <button onClick={onClose} aria-label="Back" className="icon-btn" style={{ width: 40, height: 40 }}>
+          <BackIcon size={18} />
+        </button>
+        <h2 className="h-title" style={{ margin: 0, fontSize: 22 }}>Calculate my goal</h2>
       </div>
 
       <div className="scroll">
@@ -93,7 +102,7 @@ export function GoalCalculator({
 
         <Field label="Age (years)">
           <input
-            style={{ ...fieldStyle, borderColor: ageOk ? 'var(--ring)' : 'var(--behind)' }}
+            style={{ ...fieldStyle, borderColor: ageOk ? 'var(--stroke)' : 'var(--behind)' }}
             type="number"
             inputMode="numeric"
             min={0}
@@ -113,7 +122,7 @@ export function GoalCalculator({
 
         <Field label="Weight (lb)">
           <input
-            style={{ ...fieldStyle, borderColor: weightOk ? 'var(--ring)' : 'var(--behind)' }}
+            style={{ ...fieldStyle, borderColor: weightOk ? 'var(--stroke)' : 'var(--behind)' }}
             type="number"
             inputMode="numeric"
             min={1}
@@ -140,9 +149,7 @@ export function GoalCalculator({
         </Field>
 
         <div className="card" style={{ marginTop: 8 }}>
-          <div className="muted" style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 }}>
-            Recommended daily intake
-          </div>
+          <div className="section-label">Recommended daily intake</div>
           <div style={{ fontSize: 40, fontWeight: 800, color: 'var(--primary-dk)', margin: '4px 0' }}>
             {result ? result.display : '—'}
           </div>

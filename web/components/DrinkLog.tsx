@@ -3,8 +3,9 @@
 import type { DrinkEntry, Unit } from '@/domain/types';
 import { formatMinuteOfDay, minutesSinceMidnight } from '@/domain/time';
 import { formatVolume } from '@/domain/units';
+import { DropFillIcon, XIcon } from './Icons';
 
-/** Today's logged drinks, newest first, each with its time, volume, and a remove control. */
+/** Today's logged drinks as a timeline, newest first, each removable. */
 export function DrinkLog({
   entries,
   unit,
@@ -20,44 +21,65 @@ export function DrinkLog({
 
   return (
     <div className="card" style={{ width: '100%' }}>
-      <div className="h-sub" style={{ marginBottom: 4 }}>Today&apos;s drinks</div>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 8 }}>
-        {entries.length} {entries.length === 1 ? 'drink' : 'drinks'} logged
+      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+        <div className="h-sub">Today&apos;s drinks</div>
+        <div className="muted" style={{ fontSize: 13, fontWeight: 600 }}>
+          {entries.length} {entries.length === 1 ? 'drink' : 'drinks'}
+        </div>
       </div>
-      {sorted.map((e, i) => (
-        <div
-          key={e.id}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 0',
-            borderTop: i === 0 ? 'none' : '1px solid var(--surface-alt)',
-          }}
-        >
-          <span style={{ color: 'var(--text-lo)', fontSize: 14 }}>
-            {formatMinuteOfDay(minutesSinceMidnight(e.at))}
-          </span>
-          <span style={{ fontWeight: 700, marginLeft: 'auto', marginRight: 12 }}>
-            {formatVolume(e.volumeMl, unit)}
-          </span>
-          <button
-            onClick={() => onRemove(e.id)}
-            aria-label={`Remove ${formatVolume(e.volumeMl, unit)} drink`}
+      <div style={{ marginTop: 6 }}>
+        {sorted.map((e, i) => (
+          <div
+            key={e.id}
             style={{
-              width: 28,
-              height: 28,
-              borderRadius: 999,
-              background: 'var(--surface-alt)',
-              color: 'var(--text-lo)',
-              fontSize: 14,
-              lineHeight: 1,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              padding: '11px 0',
+              borderTop: i === 0 ? 'none' : '1px solid var(--track)',
             }}
           >
-            ✕
-          </button>
-        </div>
-      ))}
+            <span
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: 11,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+                background: 'linear-gradient(160deg, var(--water-top), var(--water-deep))',
+                color: '#fff',
+              }}
+            >
+              <DropFillIcon size={15} />
+            </span>
+            <span style={{ color: 'var(--text-lo)', fontSize: 14, fontWeight: 600 }}>
+              {formatMinuteOfDay(minutesSinceMidnight(e.at))}
+            </span>
+            <span style={{ fontWeight: 800, marginLeft: 'auto' }}>
+              {formatVolume(e.volumeMl, unit)}
+            </span>
+            <button
+              onClick={() => onRemove(e.id)}
+              aria-label={`Remove ${formatVolume(e.volumeMl, unit)} drink`}
+              style={{
+                width: 28,
+                height: 28,
+                borderRadius: 999,
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                background: 'var(--surface-dim)',
+                border: '1px solid var(--stroke)',
+                color: 'var(--text-lo)',
+              }}
+            >
+              <XIcon size={12} />
+            </button>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
